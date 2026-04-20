@@ -1,0 +1,215 @@
+<Window x:Class="NetworkPacketSniffer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NetworkPacketSniffer"
+        Title="🦈 Network Packet Sniffer Pro"
+        Height="850"
+        Width="1400"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <local:BoolToStatusConverter x:Key="BoolToStatus"/>
+
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#BDC3C7"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+
+        <Style TargetType="ListView">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+
+        <Style TargetType="GridViewColumnHeader">
+            <Setter Property="Background" Value="#34495E"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Панель управления -->
+        <Border Grid.Row="0" Background="#34495E" Padding="10" Margin="5" CornerRadius="5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="🌐 Сетевой интерфейс:" VerticalAlignment="Center" Margin="5,0,10,0" Foreground="White" FontWeight="Bold"/>
+                <ComboBox Grid.Column="1" Width="300" Margin="5"
+                          ItemsSource="{Binding AvailableDevices}"
+                          SelectedItem="{Binding SelectedDevice}"
+                          DisplayMemberPath="DisplayName"/>
+
+                <TextBlock Grid.Column="2" Text="🔍 Фильтр:" VerticalAlignment="Center" Margin="10,0,5,0" Foreground="White" FontWeight="Bold"/>
+                <TextBox Grid.Column="3" Text="{Binding Filter}" Width="200" Margin="5"/>
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Margin="5">
+                    <Button Content="🔄 Обновить" Command="{Binding RefreshDevicesCommand}" Background="#95A5A6" Padding="15,8" Margin="5"/>
+                    <Button Content="▶ Старт" Command="{Binding StartCaptureCommand}" Background="#27AE60" Padding="15,8" Margin="5"/>
+                    <Button Content="⏹ Стоп" Command="{Binding StopCaptureCommand}" Background="#E74C3C" Padding="15,8" Margin="5"/>
+                    <Button Content="🗑 Очистить" Command="{Binding ClearPacketsCommand}" Background="#F39C12" Padding="15,8" Margin="5"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Статистика -->
+        <Border Grid.Row="1" Background="#3498DB" Padding="10" Margin="5" CornerRadius="5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="10">
+                    <TextBlock Text="📦 Пакетов: " FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="{Binding PacketCount}" Foreground="White"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10">
+                    <TextBlock Text="💾 Трафик: " FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="{Binding TotalBytes, StringFormat={}{0:N0} B}" Foreground="White"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="10">
+                    <TextBlock Text="⚡ Скорость: " FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="{Binding TrafficSpeed}" Foreground="White"/>
+                </StackPanel>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="10">
+                    <TextBlock Text="🖧 IP адресов: " FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="{Binding IpCount}" Foreground="White"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Margin="10">
+                    <TextBlock Text="🔌 Протоколов: " FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="{Binding ProtocolCount}" Foreground="White"/>
+                </StackPanel>
+                <StackPanel Grid.Column="5" Orientation="Horizontal" Margin="10">
+                    <TextBlock Text="📊 PPS: " FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="{Binding PacketsPerSecond}" Foreground="White"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Быстрые фильтры -->
+        <Border Grid.Row="2" Background="#ECF0F1" Padding="10" Margin="5" CornerRadius="5">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="⚡ Быстрые фильтры:" VerticalAlignment="Center" FontWeight="Bold" Margin="10,0"/>
+                <Button Content="Все" Command="{Binding FilterAllCommand}" Background="#95A5A6" Foreground="White" Padding="12,5" Margin="5"/>
+                <Button Content="TCP" Command="{Binding FilterTCPCommand}" Background="#3498DB" Foreground="White" Padding="12,5" Margin="5"/>
+                <Button Content="UDP" Command="{Binding FilterUDPCommand}" Background="#1ABC9C" Foreground="White" Padding="12,5" Margin="5"/>
+                <Button Content="ARP" Command="{Binding FilterARPCommand}" Background="#F39C12" Foreground="White" Padding="12,5" Margin="5"/>
+                <Button Content="ICMP" Command="{Binding FilterICMPCommand}" Background="#E74C3C" Foreground="White" Padding="12,5" Margin="5"/>
+
+                <Separator Width="1" Background="#BDC3C7" Margin="10,0"/>
+
+                <TextBlock Text="🔍 Поиск:" VerticalAlignment="Center" Margin="20,0,10,0" FontWeight="Bold"/>
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="200" Margin="5"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Таблица пакетов -->
+        <Border Grid.Row="3" Background="White" Padding="5" Margin="5" CornerRadius="5" BorderBrush="#BDC3C7" BorderThickness="1">
+            <ListView x:Name="PacketsListView"
+                      ItemsSource="{Binding FilteredPackets}"
+                      SelectedItem="{Binding SelectedPacket}"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      AlternationCount="2">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="#" Width="50" DisplayMemberBinding="{Binding Number}"/>
+                        <GridViewColumn Header="Время" Width="140" DisplayMemberBinding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}"/>
+                        <GridViewColumn Header="Протокол" Width="80" DisplayMemberBinding="{Binding Protocol}"/>
+                        <GridViewColumn Header="Источник" Width="150" DisplayMemberBinding="{Binding SourceIP}"/>
+                        <GridViewColumn Header="Порт" Width="60" DisplayMemberBinding="{Binding SourcePort}"/>
+                        <GridViewColumn Header="→" Width="30"/>
+                        <GridViewColumn Header="Назначение" Width="150" DisplayMemberBinding="{Binding DestinationIP}"/>
+                        <GridViewColumn Header="Порт" Width="60" DisplayMemberBinding="{Binding DestinationPort}"/>
+                        <GridViewColumn Header="Длина" Width="80" DisplayMemberBinding="{Binding Length, StringFormat={}{0} B}"/>
+                        <GridViewColumn Header="Информация" Width="350" DisplayMemberBinding="{Binding Info}"/>
+                    </GridView>
+                </ListView.View>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#3498DB"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                <Setter Property="Background" Value="#F8F9FA"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.ItemContainerStyle>
+            </ListView>
+        </Border>
+
+        <!-- HEX дамп -->
+        <Border Grid.Row="4" Background="#2C3E50" Padding="10" Margin="5" CornerRadius="5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="🔬 HEX дамп выбранного пакета" FontWeight="Bold" Foreground="White" Margin="0,0,0,5"/>
+                <ScrollViewer Grid.Row="1" MaxHeight="120" VerticalScrollBarVisibility="Auto">
+                    <TextBlock Text="{Binding SelectedPacket.HexDump}"
+                               FontFamily="Consolas" FontSize="11" 
+                               Foreground="#2ECC71" Background="#1A1A1A" Padding="10"
+                               TextWrapping="Wrap"/>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Статус бар -->
+        <StatusBar Grid.Row="5" Background="#34495E" Margin="5">
+            <StatusBarItem>
+                <TextBlock Text="{Binding Status}" Foreground="White"/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock Foreground="White" Text="{Binding IsCapturing, Converter={StaticResource BoolToStatus}}"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
